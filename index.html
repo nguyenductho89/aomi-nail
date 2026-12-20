@@ -35,9 +35,15 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#ptr{position:fixed;left:50%;top:0;z-index:60;transform:translate(-50%,-60px);background:var(--ink);color:var(--paper);font-size:13px;padding:8px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(75,64,54,.25);pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+#ptr.show{opacity:1}
+#ptr.snap{transition:transform .25s,opacity .2s}
 </style>
 </head>
 <body>
+<div id="ptr" role="status" aria-live="polite"></div>
+
 
 <style>
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
@@ -322,7 +328,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
   var MENU_URL='https://script.google.com/macros/s/AKfycbxmXXD1bUiWTeHOgmK_BRojfC-XCZYZdUwM7171tO7Mx83ncCXMzy0nkInN4DnzzJ0Fbw/exec?action=menu';
   function loadSheet(){
-    fetch(MENU_URL,{redirect:'follow'})
+    return fetch(MENU_URL,{redirect:'follow'})
       .then(function(r){return r.json()})
       .then(function(d){if(d&&d.error)throw new Error(d.error);applyMenu(d)})
       .catch(function(){if(!S.menu||!S.menu.length)setStatus('Không đọc được menu từ Google Sheet. Hãy tải lại trang.',false)});
@@ -335,6 +341,53 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
     loadSheet();
     setInterval(loadSheet,120000);
   }
+
+  /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
+  var BUILD='20261220c';
+  function checkUpdate(){
+    return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      var m=t.match(/var BUILD='([^']+)'/);
+      if(m&&m[1]!==BUILD){location.replace(location.pathname+'?v='+m[1]);return true}
+      return false;
+    }).catch(function(){return false});
+  }
+  function refreshAll(){
+    return checkUpdate().then(function(reloading){
+      if(reloading)return new Promise(function(){});
+      return loadSheet();
+    });
+  }
+  var ptr=$('ptr'),pStart=0,pDy=0,pOn=false,pBusy=false;
+  function pTop(){return (document.scrollingElement||document.documentElement).scrollTop<=0}
+  function pShow(dy,txt){ptr.textContent=txt;ptr.className='show';ptr.style.transform='translate(-50%,'+(Math.min(dy,110)-44+14)+'px)'}
+  function pHide(){ptr.className='snap';ptr.style.transform='translate(-50%,-60px)'}
+  document.addEventListener('touchstart',function(e){
+    pOn=false;pDy=0;
+    if(pBusy||e.touches.length!==1||!pTop())return;
+    if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+    pStart=e.touches[0].clientY;pOn=true;ptr.className='';
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!pOn)return;
+    var dy=(e.touches[0].clientY-pStart)*0.5;
+    if(dy<=0||!pTop()){pOn=false;pHide();return}
+    pDy=dy;
+    if(e.cancelable)e.preventDefault();
+    pShow(dy,dy>=45?'Thả để cập nhật':'Kéo xuống để cập nhật');
+  },{passive:false});
+  document.addEventListener('touchend',function(){
+    if(!pOn)return;pOn=false;
+    if(pDy>=45){
+      pBusy=true;pShow(45,'Đang cập nhật…');
+      var t0=Date.now();
+      refreshAll().then(function(){
+        var wait=Math.max(0,700-(Date.now()-t0));
+        setTimeout(function(){pShow(45,'Đã cập nhật ✓');setTimeout(function(){pHide();pBusy=false},900)},wait);
+      });
+    }else pHide();
+  },{passive:true});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refreshAll()});
+  window.addEventListener('pageshow',function(e){if(e.persisted)refreshAll()});
   start();
 })();
 </script>
