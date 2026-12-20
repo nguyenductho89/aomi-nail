@@ -165,7 +165,6 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
       </dl>
       <div class="total"><span>Cần thanh toán</span><strong id="total">0đ</strong></div>
       <div class="actions">
-        <button class="btn-quiet" id="copy">Sao chép hóa đơn</button>
         <button class="btn-quiet" id="clear">Xóa hết</button>
       </div>
       <p class="note" id="copy-note" role="status"></p>
@@ -307,15 +306,6 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   $('disc-type').addEventListener('change',function(e){S.dtype=e.target.value;renderBill();change()});
   $('clear').addEventListener('click',function(){S.cart={};S.disc=0;$('disc-val').value=0;change();note('copy-note','')});
   $('bar-go').addEventListener('click',function(){$('bill').scrollIntoView({behavior:'smooth',block:'start'})});
-  $('copy').addEventListener('click',function(){
-    var t=totals(),rows=S.menu.filter(function(m){return S.cart[m.id]>0});
-    if(!rows.length){note('copy-note','Chưa có dịch vụ để sao chép.');return}
-    var txt='AOMI Nail Bar\n'+rows.map(function(m){return '- '+m.name+': '+S.cart[m.id]+' '+m.unit.toLowerCase()+' x '+fmt(m.price)+' = '+fmt(S.cart[m.id]*m.price)}).join('\n')
-      +(t.disc>0?'\nGiảm giá: -'+fmt(t.disc):'')+'\nCần thanh toán: '+fmt(t.total);
-    function legacy(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);note('copy-note',ok?'Đã sao chép hóa đơn.':'Không sao chép được, hãy chụp màn hình hóa đơn.')}catch(e){note('copy-note','Không sao chép được, hãy chụp màn hình hóa đơn.')}}
-    try{navigator.clipboard.writeText(txt).then(function(){note('copy-note','Đã sao chép hóa đơn.')},legacy)}
-    catch(e){legacy()}
-  });
 
   /* Menu set (chọn nhanh cả set). Sửa giá hoặc nội dung set tại đây. */
   var SETS=[
@@ -349,7 +339,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261220f';
+  var BUILD='20261220g';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
