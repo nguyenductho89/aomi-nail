@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Aomi - Tính tiền</title>
+<title>AOMI Nail Bar Menu</title>
 <meta name="theme-color" content="#F4EDE1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -86,7 +86,7 @@ header.top{padding:34px 0 22px;border-bottom:1px solid var(--line);background:va
     </svg>
     <div class="brand">
       <h1>Aomi</h1>
-      <p>Nail Studio · Bảng tính tiền</p>
+      <p>Nail Bar Menu</p>
     </div>
   </div>
 </header>
@@ -310,7 +310,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   $('copy').addEventListener('click',function(){
     var t=totals(),rows=S.menu.filter(function(m){return S.cart[m.id]>0});
     if(!rows.length){note('copy-note','Chưa có dịch vụ để sao chép.');return}
-    var txt='Aomi Nail Studio\n'+rows.map(function(m){return '- '+m.name+': '+S.cart[m.id]+' '+m.unit.toLowerCase()+' x '+fmt(m.price)+' = '+fmt(S.cart[m.id]*m.price)}).join('\n')
+    var txt='AOMI Nail Bar\n'+rows.map(function(m){return '- '+m.name+': '+S.cart[m.id]+' '+m.unit.toLowerCase()+' x '+fmt(m.price)+' = '+fmt(S.cart[m.id]*m.price)}).join('\n')
       +(t.disc>0?'\nGiảm giá: -'+fmt(t.disc):'')+'\nCần thanh toán: '+fmt(t.total);
     function legacy(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);note('copy-note',ok?'Đã sao chép hóa đơn.':'Không sao chép được, hãy chụp màn hình hóa đơn.')}catch(e){note('copy-note','Không sao chép được, hãy chụp màn hình hóa đơn.')}}
     try{navigator.clipboard.writeText(txt).then(function(){note('copy-note','Đã sao chép hóa đơn.')},legacy)}
@@ -349,7 +349,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261220e';
+  var BUILD='20261220f';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
