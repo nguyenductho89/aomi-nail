@@ -329,5 +329,28 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   start();
 })();
 </script>
+
+<script>
+/* iPad/iOS: chặn zoom khi chạm đúp, nhưng vẫn tính lần chạm thứ hai như một lần bấm */
+(function(){
+  var last=0;
+  document.addEventListener('touchend',function(e){
+    var now=Date.now();
+    if(now-last<400){
+      var t=e.changedTouches&&e.changedTouches[0];
+      var el=t?document.elementFromPoint(t.clientX,t.clientY):e.target;
+      if(el&&el.closest&&el.closest('input,textarea,select')){last=0;return}
+      var btn=el&&el.closest&&el.closest('button,a');
+      if(e.cancelable)e.preventDefault();
+      if(btn&&!btn.disabled)btn.click();
+      last=0;return;
+    }
+    last=now;
+  },{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){
+    document.addEventListener(n,function(e){e.preventDefault()});
+  });
+})();
+</script>
 </body>
 </html>
