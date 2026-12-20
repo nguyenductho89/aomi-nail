@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aomi - Tính tiền</title>
+<meta name="theme-color" content="#F4EDE1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aomi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: menu list on the left, sticky bill on the right; bottom total bar on phones */
+  --bg:#F4EDE1; --paper:#FBF7EF; --ink:#4B4036; --muted:#8C7E6F;
+  --gold:#D4A23A; --gold-soft:#F1DDA7; --line:#E4D8C4; --wood:#B89B76;
+  --display:'Cormorant Garamond','Noto Serif',serif; --serif:'Noto Serif',Georgia,serif;
+  --body:'Be Vietnam Pro',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-weight:300;font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{padding:34px 0 22px;border-bottom:1px solid var(--line);background:var(--paper)}
+.top .wrap{display:flex;align-items:center;gap:20px}
+.bunny{width:64px;height:80px;flex:none}
+.brand h1{margin:0;font-family:var(--display);font-weight:600;font-size:44px;line-height:1;letter-spacing:.14em;text-transform:uppercase}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.top .tools{margin-left:auto}
+.btn-quiet{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;color:var(--muted);transition:border-color .2s,color .2s}
+.btn-quiet:hover{border-color:var(--gold);color:var(--ink)}
+.btn-quiet[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--ink)}
+@media (max-width:560px){.brand h1{font-size:32px}.bunny{width:50px;height:62px}.top .wrap{flex-wrap:wrap}.top .tools{margin-left:0;width:100%}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <svg class="bunny" id="mascot" viewBox="0 0 120 150" aria-hidden="true">
+      <defs>
+        <radialGradient id="bn-fur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3E9DA"/></radialGradient>
+        <linearGradient id="bn-ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4BDB9"/><stop offset="1" stop-color="#FADFDB"/></linearGradient>
+      </defs>
+      <circle cx="95" cy="128" r="9" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/>
+      <g transform="rotate(-9 44 44)"><ellipse cx="44" cy="40" rx="11.5" ry="32" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/><ellipse cx="44" cy="43" rx="6" ry="23" fill="url(#bn-ear)"/></g>
+      <g transform="rotate(11 78 44)"><ellipse cx="78" cy="40" rx="11.5" ry="32" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/><ellipse cx="78" cy="43" rx="6" ry="23" fill="url(#bn-ear)"/></g>
+      <path d="M60 92C36 92 28 116 30 132C31 142 42 146 60 146C78 146 89 142 90 132C92 116 84 92 60 92Z" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/>
+      <ellipse cx="46" cy="144" rx="10" ry="5" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/><ellipse cx="74" cy="144" rx="10" ry="5" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/>
+      <ellipse cx="51" cy="117" rx="6" ry="8" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/><ellipse cx="69" cy="117" rx="6" ry="8" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/>
+      <ellipse cx="60" cy="80" rx="31" ry="26" fill="url(#bn-fur)" stroke="#E2D2BA" stroke-width="1.6"/>
+      <g transform="translate(84 61) rotate(14)"><ellipse cx="-6" cy="0" rx="6" ry="3.8" fill="#EE9AA0" transform="rotate(-18 -6 0)"/><ellipse cx="6" cy="0" rx="6" ry="3.8" fill="#EE9AA0" transform="rotate(18 6 0)"/><circle r="2.8" fill="#E0828A"/></g>
+      <ellipse cx="41" cy="88" rx="6.5" ry="4.5" fill="#F4B5B3" opacity=".75"/><ellipse cx="79" cy="88" rx="6.5" ry="4.5" fill="#F4B5B3" opacity=".75"/>
+      <g class="eye"><ellipse cx="48" cy="80" rx="3" ry="3.6" fill="#4B4036"/><circle cx="49" cy="78.6" r="1" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="72" cy="80" rx="3" ry="3.6" fill="#4B4036"/><circle cx="73" cy="78.6" r="1" fill="#fff"/></g>
+      <path d="M56.5 86Q60 84.5 63.5 86Q62.5 90 60 90.5Q57.5 90 56.5 86Z" fill="#E88F94"/>
+      <path d="M60 90.5V93M60 93Q56 96.5 52.5 93.5M60 93Q64 96.5 67.5 93.5" fill="none" stroke="#8A6B5B" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div class="brand">
+      <h1>Aomi</h1>
+      <p>Nail Studio · Bảng tính tiền</p>
+    </div>
+  </div>
+</header>
+
+<style>
+.bunny{transform-origin:50% 100%;animation:bob 4.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.bunny.hop{animation:hop .55s cubic-bezier(.3,.7,.4,1)}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-12px) scale(.96,1.05)}62%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.brand{animation:rise .7s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bill-empty svg{animation:bob 3.6s ease-in-out infinite}
+.item{transition:background .25s}
+.item:hover{background:rgba(241,221,167,.25);border-radius:10px}
+.add{transition:transform .15s,background .2s}
+.add:hover{transform:scale(1.12)}
+.step button:active,.add:active{transform:scale(.92)}
+#total.pulse{display:inline-block;transform-origin:right center;animation:pulse .45s ease-out}
+@keyframes pulse{40%{transform:scale(1.07)}}
+main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;padding:28px 20px 120px;align-items:start}
+@media (max-width:900px){main.grid{grid-template-columns:minmax(0,1fr)}}
+.menu-head{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.menu-head h2,.bill h2{margin:0;font-family:var(--serif);font-weight:400;font-size:20px}
+.search{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.search::placeholder{color:var(--muted)}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:13px;color:var(--muted);transition:all .2s}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.group-title{margin:22px 0 6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--wood);display:flex;align-items:center;gap:10px}
+.group-title::after{content:"";flex:1;height:1px;background:var(--line)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.item .info{flex:1;min-width:0}
+.item .name{font-weight:400;overflow-wrap:anywhere}
+.item .meta{font-size:12.5px;color:var(--muted)}
+.item .price{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink);text-align:right}
+.item .price small{display:block;color:var(--muted);font-size:11.5px}
+.item.on{background:linear-gradient(90deg,rgba(241,221,167,.45),rgba(241,221,167,0));border-radius:10px}
+.step{display:flex;align-items:center;gap:2px;flex:none}
+.step button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;line-height:1;display:grid;place-items:center;transition:all .15s}
+.step button:hover{border-color:var(--gold);background:var(--gold-soft)}
+.step output{min-width:30px;text-align:center;font-variant-numeric:tabular-nums;font-weight:500}
+.add{width:32px;height:32px;border-radius:50%;border:1px solid var(--gold);background:var(--gold-soft);font-size:18px;line-height:1}
+.add:hover{background:var(--gold)}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+.sync{margin:0;font-size:12.5px;color:var(--muted)}
+.sync:empty{display:none}
+</style>
+<main class="wrap grid">
+  <section aria-labelledby="menu-h">
+    <div class="menu-head">
+      <h2 id="menu-h">Chọn dịch vụ</h2>
+      <input class="search" id="q" type="search" placeholder="Tìm tên hoặc mã, ví dụ: đá tim, N05" autocomplete="off">
+      <div class="cats" id="cats" role="group" aria-label="Nhóm dịch vụ"></div>
+    </div>
+
+    <p class="sync" id="sync" role="status"></p>
+    <div id="list"></div>
+  </section>
+
+  <aside class="bill" id="bill" aria-labelledby="bill-h">
+    <div class="card">
+      <h2 id="bill-h">Hóa đơn tạm tính</h2>
+      <div id="lines"></div>
+      <div class="disc" id="disc-wrap" hidden>
+        <label for="disc-val">Giảm giá</label>
+        <input id="disc-val" type="number" min="0" inputmode="numeric" value="0">
+        <select id="disc-type" aria-label="Kiểu giảm giá"><option value="pct">%</option><option value="vnd">đ</option></select>
+      </div>
+      <dl class="sum" id="sum" hidden>
+        <div><dt>Tạm tính</dt><dd id="sub">0đ</dd></div>
+        <div id="disc-line" hidden><dt>Giảm giá</dt><dd id="disc-amt">0đ</dd></div>
+      </dl>
+      <div class="total"><span>Cần thanh toán</span><strong id="total">0đ</strong></div>
+      <div class="actions">
+        <button class="btn-quiet" id="copy">Sao chép hóa đơn</button>
+        <button class="btn-quiet" id="clear">Xóa hết</button>
+      </div>
+      <p class="note" id="copy-note" role="status"></p>
+    </div>
+  </aside>
+</main>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px 20px;box-shadow:0 8px 28px -18px rgba(75,64,54,.35)}
+@media (min-width:901px){.bill{position:sticky;top:20px}}
+#lines{margin:12px 0 4px;max-height:46vh;overflow-y:auto}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line .l-name{flex:1;min-width:0;font-weight:400;font-size:14px;overflow-wrap:anywhere}
+.line .l-name small{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.line .l-sub{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.line .x{background:none;border:none;color:var(--muted);font-size:18px;line-height:1;padding:0 2px}
+.line .x:hover{color:var(--ink)}
+.bill-empty{text-align:center;padding:18px 0 10px;color:var(--muted);font-size:14px}
+.bill-empty svg{width:70px;height:auto;opacity:.9}
+.disc{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+.disc input{width:80px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px}
+.disc select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 6px}
+.sum{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.sum div{display:flex;justify-content:space-between;padding:2px 0}
+.sum dt,.sum dd{margin:0}
+.sum dd{font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--ink)}
+.total span{font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.total strong{font-family:var(--display);font-size:38px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;background:linear-gradient(transparent 62%,var(--gold-soft) 62%);padding:0 4px}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.note{min-height:18px;margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.editor{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.editor h3{margin:0 0 10px;font-family:var(--serif);font-weight:400;font-size:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.fields label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.fields input,.editor textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink)}
+.editor textarea{width:100%;min-height:90px;margin-top:8px}
+.editor .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn-main{background:var(--ink);color:var(--paper);border:none;border-radius:999px;padding:8px 20px;font-size:13px}
+.btn-main:hover{background:#3a312a}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:12px;z-index:5}
+.bar .t{flex:1;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.bar strong{display:block;font-family:var(--display);font-size:26px;color:var(--ink);letter-spacing:0;text-transform:none;line-height:1.1}
+@media (max-width:900px){.bar{display:flex}}
+</style>
+
+<div class="bar">
+  <div class="t">Cần thanh toán<strong id="bar-total">0đ</strong></div>
+  <button class="btn-main" id="bar-go">Xem hóa đơn</button>
+</div>
+
+<script>
+(function(){
+  var FILE_NOTE='';
+  var S={menu:[],cart:{},disc:0,dtype:'pct',cat:'Tất cả',q:'',live:false};
+  var $=function(i){return document.getElementById(i)};
+  var fmt=function(n){return new Intl.NumberFormat('vi-VN').format(Math.round(n))+'đ'};
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var norm=function(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')};
+  var parseNum=function(s){return parseInt(String(s).replace(/[^\d]/g,''),10)||0};
+
+  var RABBIT_SM=$('mascot').outerHTML.replace(' id="mascot"','').replace('class="bunny"','class="bunny-sm"');
+
+  function cats(){var c=[];S.menu.forEach(function(m){if(c.indexOf(m.cat)<0)c.push(m.cat)});return c}
+  function totals(){
+    var sub=0;S.menu.forEach(function(m){sub+=(S.cart[m.id]||0)*m.price});
+    var d=S.dtype==='pct'?sub*Math.min(S.disc,100)/100:Math.min(S.disc,sub);
+    return {sub:sub,disc:d,total:Math.max(0,sub-d)};
+  }
+
+  function setStatus(t,ok){var el=$('sync');el.textContent=t;el.dataset.ok=ok?'1':'0'}
+
+  function renderCats(){
+    var all=['Tất cả'].concat(cats());
+    if(all.indexOf(S.cat)<0)S.cat='Tất cả';
+    $('cats').innerHTML=all.map(function(c){return '<button class="chip" data-act="cat" data-v="'+esc(c)+'" aria-pressed="'+(c===S.cat)+'">'+esc(c)+'</button>'}).join('');
+  }
+  function renderList(){
+    var q=norm(S.q.trim()),out='',n=0;
+    cats().forEach(function(c){
+      if(S.cat!=='Tất cả'&&S.cat!==c)return;
+      var rows=S.menu.filter(function(m){return m.cat===c&&(!q||norm(m.name+' '+m.id).indexOf(q)>=0)});
+      if(!rows.length)return;
+      out+='<div class="group-title">'+esc(c)+'</div>';
+      rows.forEach(function(m){
+        n++;var qty=S.cart[m.id]||0;
+        out+='<div class="item'+(qty?' on':'')+'"><div class="info"><div class="name">'+esc(m.name)+'</div><div class="meta">'+esc(m.id)+'</div></div>'
+          +'<div class="price">'+fmt(m.price)+'<small>/ '+esc(m.unit.toLowerCase())+'</small></div>'
+          +(qty?'<div class="step"><button data-act="dec" data-id="'+esc(m.id)+'" aria-label="Bớt một">−</button><output>'+qty+'</output><button data-act="inc" data-id="'+esc(m.id)+'" aria-label="Thêm một">+</button></div>'
+               :'<button class="add" data-act="inc" data-id="'+esc(m.id)+'" aria-label="Thêm '+esc(m.name)+'">+</button>')
+          +'</div>';
+      });
+    });
+    $('list').innerHTML=n?out:'<div class="empty">Không tìm thấy dịch vụ nào. Thử từ khóa khác nhé.</div>';
+  }
+  function renderBill(){
+    var rows=S.menu.filter(function(m){return S.cart[m.id]>0});
+    var t=totals();
+    $('lines').innerHTML=rows.length?rows.map(function(m){var q=S.cart[m.id];
+      return '<div class="line"><div class="l-name">'+esc(m.name)+'<small>'+q+' '+esc(m.unit.toLowerCase())+' × '+fmt(m.price)+'</small></div><div class="l-sub">'+fmt(q*m.price)+'</div><button class="x" data-act="rm" data-id="'+esc(m.id)+'" aria-label="Bỏ '+esc(m.name)+'">×</button></div>';}).join('')
+      :'<div class="bill-empty">'+RABBIT_SM+'<p>Chưa chọn dịch vụ nào.<br>Bé thỏ đang chờ bạn chọn nhé.</p></div>';
+    $('disc-wrap').hidden=!rows.length;
+    $('sum').hidden=!rows.length;
+    $('disc-line').hidden=!(t.disc>0);
+    $('sub').textContent=fmt(t.sub);
+    $('disc-amt').textContent='− '+fmt(t.disc);
+    tween(t.total);
+  }
+  var shown=0,raf=0,tmr=0,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function put(v){$('total').textContent=fmt(v);$('bar-total').textContent=fmt(v)}
+  function tween(to){
+    cancelAnimationFrame(raf);clearTimeout(tmr);
+    var from=shown;
+    if(calm||from===to){shown=to;put(to);return}
+    var t0=performance.now(),dur=380,el=$('total');
+    el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+    function f(now){var p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);shown=from+(to-from)*e;put(shown);if(p<1)raf=requestAnimationFrame(f)}
+    raf=requestAnimationFrame(f);
+    tmr=setTimeout(function(){shown=to;put(to)},dur+150);
+  }
+  function hop(){var m=$('mascot');if(!m||calm)return;m.classList.remove('hop');void m.getBoundingClientRect();m.classList.add('hop')}
+  function renderAll(){renderCats();renderList();renderBill()}
+  function snap(){return {cart:S.cart,disc:S.disc,dtype:S.dtype}}
+  function change(){renderList();renderBill();try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(snap)}catch(e){}}
+  function note(id,t){var n=$(id);if(n)n.textContent=t}
+
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-act]');if(!b)return;
+    var a=b.dataset.act,id=b.dataset.id;
+    if(a==='cat'){S.cat=b.dataset.v;renderCats();renderList()}
+    else if(a==='inc'){S.cart[id]=(S.cart[id]||0)+1;change();hop()}
+    else if(a==='dec'){S.cart[id]=Math.max(0,(S.cart[id]||0)-1);if(!S.cart[id])delete S.cart[id];change()}
+    else if(a==='rm'){delete S.cart[id];change()}
+  });
+  $('q').addEventListener('input',function(e){S.q=e.target.value;renderList()});
+  $('disc-val').addEventListener('input',function(e){S.disc=Math.max(0,parseFloat(e.target.value)||0);renderBill();change()});
+  $('disc-type').addEventListener('change',function(e){S.dtype=e.target.value;renderBill();change()});
+  $('clear').addEventListener('click',function(){S.cart={};S.disc=0;$('disc-val').value=0;change();note('copy-note','')});
+  $('bar-go').addEventListener('click',function(){$('bill').scrollIntoView({behavior:'smooth',block:'start'})});
+  $('copy').addEventListener('click',function(){
+    var t=totals(),rows=S.menu.filter(function(m){return S.cart[m.id]>0});
+    if(!rows.length){note('copy-note','Chưa có dịch vụ để sao chép.');return}
+    var txt='Aomi Nail Studio\n'+rows.map(function(m){return '- '+m.name+': '+S.cart[m.id]+' '+m.unit.toLowerCase()+' x '+fmt(m.price)+' = '+fmt(S.cart[m.id]*m.price)}).join('\n')
+      +(t.disc>0?'\nGiảm giá: -'+fmt(t.disc):'')+'\nCần thanh toán: '+fmt(t.total);
+    function legacy(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);note('copy-note',ok?'Đã sao chép hóa đơn.':'Không sao chép được, hãy chụp màn hình hóa đơn.')}catch(e){note('copy-note','Không sao chép được, hãy chụp màn hình hóa đơn.')}}
+    try{navigator.clipboard.writeText(txt).then(function(){note('copy-note','Đã sao chép hóa đơn.')},legacy)}
+    catch(e){legacy()}
+  });
+
+  function applyMenu(items){
+    if(!items||!items.length){S.menu=[];setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
+    S.menu=items;
+    var keep={};items.forEach(function(m){if(S.cart[m.id])keep[m.id]=S.cart[m.id]});S.cart=keep;
+    setStatus('',true);
+    renderAll();
+  }
+  var MENU_URL='https://script.google.com/macros/s/AKfycbxmXXD1bUiWTeHOgmK_BRojfC-XCZYZdUwM7171tO7Mx83ncCXMzy0nkInN4DnzzJ0Fbw/exec?action=menu';
+  function loadSheet(){
+    fetch(MENU_URL,{redirect:'follow'})
+      .then(function(r){return r.json()})
+      .then(function(d){if(d&&d.error)throw new Error(d.error);applyMenu(d)})
+      .catch(function(){if(!S.menu||!S.menu.length)setStatus('Không đọc được menu từ Google Sheet. Hãy tải lại trang.',false)});
+  }
+  function start(){
+    $('disc-val').value=S.disc;$('disc-type').value=S.dtype;
+    setStatus('',false);
+    renderAll();
+    $('list').innerHTML='<div class="empty">Đang tải menu…</div>';
+    loadSheet();
+    setInterval(loadSheet,120000);
+  }
+  start();
+})();
+</script>
+</body>
+</html>
