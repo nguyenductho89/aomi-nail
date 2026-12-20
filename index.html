@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif:wght@400;500&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 html,body,button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{-webkit-user-select:none;user-select:none}
 :root{
@@ -236,12 +237,12 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
     var q=norm(S.q.trim()),out='',n=0;
     cats().forEach(function(c){
       if(S.cat!=='Tất cả'&&S.cat!==c)return;
-      var rows=S.menu.filter(function(m){return m.cat===c&&(!q||norm(m.name+' '+m.id).indexOf(q)>=0)});
+      var rows=S.menu.filter(function(m){return m.cat===c&&(!q||norm(m.name+' '+m.id+' '+(m.desc||'')).indexOf(q)>=0)});
       if(!rows.length)return;
       out+='<div class="group-title">'+esc(c)+'</div>';
       rows.forEach(function(m){
         n++;var qty=S.cart[m.id]||0;
-        out+='<div class="item'+(qty?' on':'')+'"><div class="info"><div class="name">'+esc(m.name)+'</div><div class="meta">'+esc(m.id)+'</div></div>'
+        out+='<div class="item'+(qty?' on':'')+'"><div class="info"><div class="name">'+esc(m.name)+'</div><div class="meta">'+esc(m.desc||m.id)+'</div></div>'
           +'<div class="price">'+fmt(m.price)+'<small>/ '+esc(m.unit.toLowerCase())+'</small></div>'
           +(qty?'<div class="step"><button data-act="dec" data-id="'+esc(m.id)+'" aria-label="Bớt một">−</button><output>'+qty+'</output><button data-act="inc" data-id="'+esc(m.id)+'" aria-label="Thêm một">+</button></div>'
                :'<button class="add" data-act="inc" data-id="'+esc(m.id)+'" aria-label="Thêm '+esc(m.name)+'">+</button>')
@@ -304,8 +305,16 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
     catch(e){legacy()}
   });
 
+  /* Menu set (chọn nhanh cả set). Sửa giá hoặc nội dung set tại đây. */
+  var SETS=[
+    {id:'SET01',cat:'Set',name:'Set Trơn · Best seller',price:200000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch'},
+    {id:'SET02',cat:'Set',name:'Set Mèo',price:280000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Sơn mắt mèo'},
+    {id:'SET03',cat:'Set',name:'Set Gương',price:280000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Tráng gương'},
+    {id:'SET04',cat:'Set',name:'Set Nhũ',price:320000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Ấn nhũ'}
+  ];
   function applyMenu(items){
-    if(!items||!items.length){S.menu=[];setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
+    if(!items||!items.length){S.menu=SETS.slice();setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
+    items=SETS.concat(items);
     S.menu=items;
     var keep={};items.forEach(function(m){if(S.cart[m.id])keep[m.id]=S.cart[m.id]});S.cart=keep;
     setStatus('',true);
