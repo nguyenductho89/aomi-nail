@@ -60,17 +60,21 @@ button{cursor:pointer}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 header.top{padding:34px 0 22px;border-bottom:1px solid var(--line);background:var(--paper)}
 .top .wrap{display:flex;align-items:center;gap:20px}
-.bunny{width:64px;height:80px;flex:none}
+.logo{display:flex;align-items:flex-end}
+.logo-img{height:96px;width:auto;margin-left:-16px;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bunny{width:64px;height:80px;flex:none;position:relative;z-index:1}
 .brand h1{margin:0;font-family:var(--display);font-weight:600;font-size:44px;line-height:1;letter-spacing:.14em;text-transform:uppercase}
 .brand p{margin:6px 0 0;color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
 .top .tools{margin-left:auto}
 .btn-quiet{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;color:var(--muted);transition:border-color .2s,color .2s}
 .btn-quiet:hover{border-color:var(--gold);color:var(--ink)}
 .btn-quiet[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--ink)}
-@media (max-width:560px){.brand h1{font-size:32px}.bunny{width:50px;height:62px}.top .wrap{flex-wrap:wrap}.top .tools{margin-left:0;width:100%}}
+@media (max-width:560px){.logo-img{height:76px;margin-left:-12px}.bunny{width:50px;height:62px}.top .wrap{flex-wrap:wrap}.top .tools{margin-left:0;width:100%}}
 </style>
 <header class="top">
   <div class="wrap">
+    <div class="logo">
     <svg class="bunny" id="mascot" viewBox="0 0 120 150" aria-hidden="true">
       <defs>
         <radialGradient id="bn-fur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3E9DA"/></radialGradient>
@@ -90,10 +94,9 @@ header.top{padding:34px 0 22px;border-bottom:1px solid var(--line);background:va
       <path d="M56.5 86Q60 84.5 63.5 86Q62.5 90 60 90.5Q57.5 90 56.5 86Z" fill="#E88F94"/>
       <path d="M60 90.5V93M60 93Q56 96.5 52.5 93.5M60 93Q64 96.5 67.5 93.5" fill="none" stroke="#8A6B5B" stroke-width="1.5" stroke-linecap="round"/>
     </svg>
-    <div class="brand">
-      <h1>Aomi</h1>
-      <p>Nail Bar Menu</p>
+    <img class="logo-img" src="logo.png" alt="Aomi nail bar" width="406" height="236">
     </div>
+    <div class="brand"><h1 class="sr">AOMI Nail Bar Menu</h1></div>
   </div>
 </header>
 
@@ -400,7 +403,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261225d';
+  var BUILD='20261225e';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
