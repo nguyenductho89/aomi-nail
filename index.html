@@ -325,66 +325,9 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   $('clear').addEventListener('click',function(){S.cart={};S.disc=0;$('disc-val').value=0;change();note('copy-note','')});
   $('bar-go').addEventListener('click',function(){$('bill').scrollIntoView({behavior:'smooth',block:'start'})});
 
-  /* Dịch vụ Mi và Gội đầu (chọn nhanh). Sửa giá hoặc nội dung tại đây. Dịch vụ Móng đọc từ Google Sheet. */
-  function it(id,group,cat,name,price,unit,extra){var o={id:id,group:group,cat:cat,name:name,price:price*1000,unit:unit};for(var k in extra)o[k]=extra[k];return o}
-  var EXTRA=[
-    it('SET01','Mi','Set mi','Bé thơ',299,'Set',{desc:'Mi tơ (Mi em bé) · Mi dưới · Chổi chải'}),
-    it('SET02','Mi','Set mi','Bé bèo',349,'Set',{desc:'Mi classic douyin · Mi dưới · Dặm free 1 lần (trong 10 ngày) · Chổi chải mi'}),
-    it('SET03','Mi','Set mi','Bé mạnh',399,'Set',{best:'Best seller',desc:'Mi Thiết kế riêng · Mi dưới · Tặng keo vuốt trụ mi · Chổi chải mi'}),
-    it('MI01','Mi','Nối mi','Mi lông thỏ',250,'Bộ'),
-    it('MI02','Mi','Nối mi','Mi Em bé',269,'Bộ'),
-    it('MI03','Mi','Nối mi','Mi Classic Douyin',289,'Bộ'),
-    it('MI04','Mi','Nối mi','Mi Trung thiết kế · mức thấp',289,'Bộ',{desc:'Giá 289–399k tùy thiết kế'}),
-    it('MI05','Mi','Nối mi','Mi Trung thiết kế · mức cao',399,'Bộ',{desc:'Giá 289–399k tùy thiết kế'}),
-    it('MI06','Mi','Nối mi','Uốn Hàn',199,'Bộ'),
-    it('MI07','Mi','Dịch vụ thêm','Mi Nâu',50,'Bộ'),
-    it('MI08','Mi','Dịch vụ thêm','Mi Dưới',50,'Bộ'),
-    it('MI09','Mi','Dịch vụ thêm','Tháo mi',30,'Bộ'),
-    it('MI10','Mi','Dịch vụ thêm','Dặm mi · mức thấp',100,'Bộ',{desc:'Giá 100–150k'}),
-    it('MI11','Mi','Dịch vụ thêm','Dặm mi · mức cao',150,'Bộ',{desc:'Giá 100–150k'}),
-    it('GD01','Gội đầu','Gội đầu','Gội sạch',45,'Lần'),
-    it('GD02','Gội đầu','Gội đầu','Gội thư giãn',60,'Lần'),
-    it('GD03','Gội đầu','Gội đầu','Gội cổ vai gáy',100,'Lần',{best:'Recommend'}),
-    it('GD04','Gội đầu','Dịch vụ thêm','Dầu cặp',10,'Lần'),
-    it('GD05','Gội đầu','Dịch vụ thêm','Rửa mặt',0,'Lần')
-  ];
-  /* Móng: set chọn nhanh (đứng đầu) và topping bổ sung (nằm sau các mục đọc từ Google Sheet) */
-  var MONG_SET=[
-    it('MS01','Móng','Set móng','Trơn',180,'Set',{desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch'}),
-    it('MS02','Móng','Set móng','Mèo',230,'Set',{best:'Best seller',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Sơn 1 lớp mắt mèo'}),
-    it('MS03','Móng','Set móng','Gương',230,'Set',{desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Tráng gương'}),
-    it('MS04','Móng','Set móng','Nhũ',280,'Set',{desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Ấn nhũ'})
-  ];
-  var MONG_ADD=[
-    it('MF01','Móng','Form','Úp móng',100,'Bộ'),
-    it('MF02','Móng','Form','Đắp gel',200,'Bộ'),
-    it('MG20','Móng','Sơn gel','Sơn cứng móng',30,'Bộ'),
-    it('MG21','Móng','Sơn gel','Sơn gel/thạch',100,'Bộ'),
-    it('DS01','Móng','Design','Dặm che khuyết điểm',0,'Ngón'),
-    it('DS02','Móng','Design','Mắt mèo',5,'Ngón/lớp'),
-    it('DS03','Móng','Design','Tráng gương/ngọc trai',5,'Ngón'),
-    it('DS04','Móng','Design','Ấn nhũ/xà cừ',12,'Ngón'),
-    it('DS05','Móng','Design','Loang/ombre',10,'Màu/ngón'),
-    it('DS06','Móng','Design','French',10,'Ngón'),
-    it('DS07','Móng','Design','Vẽ cơ bản · mức thấp',5,'Ngón',{desc:'Vẽ cơ bản đến nâng cao: 5–150k/ngón'}),
-    it('DS08','Móng','Design','Vẽ nâng cao · mức cao',150,'Ngón',{desc:'Vẽ cơ bản đến nâng cao: 5–150k/ngón'}),
-    it('DS09','Móng','Design','Nặn hoa/thú nổi · mức thấp',30,'Ngón',{desc:'Giá 30–150k/ngón'}),
-    it('DS10','Móng','Design','Nặn hoa/thú nổi · mức cao',150,'Ngón',{desc:'Giá 30–150k/ngón'}),
-    it('DS11','Móng','Design','Sticker · mức thấp',5,'Chiếc',{desc:'Giá 5–20k/chiếc'}),
-    it('DS12','Móng','Design','Sticker · mức cao',20,'Chiếc',{desc:'Giá 5–20k/chiếc'})
-  ];
   function applyMenu(items){
-    if(!items||!items.length){S.menu=MONG_SET.concat(MONG_ADD,EXTRA);setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
-    /* Sheet có cột Group: dùng nguyên sheet. Sheet cũ chưa có cột Group: gộp thêm dữ liệu dự phòng trong code (bỏ trùng mã). */
-    var hasGroup=items.some(function(m){return m.group});
+    if(!items||!items.length){S.menu=[];setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
     items.forEach(function(m){if(!m.group)m.group='Móng'});
-    if(!hasGroup){
-      var emb={};MONG_SET.concat(MONG_ADD,EXTRA).forEach(function(e){emb[e.id]=e});
-      items.forEach(function(m){var e=emb[m.id];if(e){m.group=e.group;if(e.best&&!m.best)m.best=e.best;if(e.desc&&!m.desc)m.desc=e.desc}});
-      var have={};items.forEach(function(m){have[m.id]=1});
-      var fresh=function(a){return a.filter(function(m){return !have[m.id]})};
-      items=fresh(MONG_SET).concat(items,fresh(MONG_ADD),fresh(EXTRA));
-    }
     S.menu=items;
     var keep={};items.forEach(function(m){if(S.cart[m.id])keep[m.id]=S.cart[m.id]});S.cart=keep;
     setStatus('',true);
@@ -407,7 +350,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261225g';
+  var BUILD='20261225h';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
