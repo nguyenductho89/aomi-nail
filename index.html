@@ -309,10 +309,9 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
 
   /* Menu set (chọn nhanh cả set). Sửa giá hoặc nội dung set tại đây. */
   var SETS=[
-    {id:'SET01',cat:'Set',name:'Set Trơn',best:true,price:200000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch'},
-    {id:'SET02',cat:'Set',name:'Set Mèo',price:280000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Sơn mắt mèo'},
-    {id:'SET03',cat:'Set',name:'Set Gương',price:280000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Tráng gương'},
-    {id:'SET04',cat:'Set',name:'Set Nhũ',price:320000,unit:'Set',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Ấn nhũ'}
+    {id:'SET01',cat:'Set',name:'Bé thơ',price:299000,unit:'Set',desc:'Mi tơ (Mi em bé) · Mi dưới · Chổi chải'},
+    {id:'SET02',cat:'Set',name:'Bé bèo',price:349000,unit:'Set',desc:'Mi classic douyin · Mi dưới · Dặm free 1 lần (trong 10 ngày) · Chổi chải mi'},
+    {id:'SET03',cat:'Set',name:'Bé mạnh',best:true,price:399000,unit:'Set',desc:'Mi Thiết kế riêng · Mi dưới · Tặng keo vuốt trụ mi · Chổi chải mi'}
   ];
   function applyMenu(items){
     if(!items||!items.length){S.menu=SETS.slice();setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
@@ -339,7 +338,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261220g';
+  var BUILD='20261225a';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
