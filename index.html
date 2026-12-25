@@ -44,6 +44,12 @@ button{cursor:pointer}
 .badge svg{flex:none}
 @keyframes bsShine{0%,60%{background-position:100% 0}100%{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.badge{animation:none}}
+
+.groups{display:flex;gap:6px;padding:4px;margin:0 0 12px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
+.gtab{flex:1;border:0;background:none;border-radius:999px;padding:9px 12px;font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:.04em;color:var(--muted);transition:background .2s,color .2s}
+.gtab[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.gtab:not([aria-selected="true"]):hover{color:var(--ink)}
+.price .free{font-size:15px;color:var(--gold);font-weight:500}
 </style>
 </head>
 <body>
@@ -143,6 +149,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
     <div class="menu-head">
       <h2 id="menu-h">Chọn dịch vụ</h2>
       <input class="search" id="q" type="search" placeholder="Tìm tên hoặc mã, ví dụ: đá tim, N05" autocomplete="off">
+      <div class="groups" id="groups" role="tablist" aria-label="Loại dịch vụ"></div>
       <div class="cats" id="cats" role="group" aria-label="Nhóm dịch vụ"></div>
     </div>
 
@@ -220,7 +227,8 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
 <script>
 (function(){
   var FILE_NOTE='';
-  var S={menu:[],cart:{},disc:0,dtype:'pct',cat:'Tất cả',q:'',live:false};
+  var S={menu:[],cart:{},disc:0,dtype:'pct',group:'Móng',cat:'Tất cả',q:'',live:false};
+  var GROUPS=['Móng','Mi','Gội đầu'];
   var $=function(i){return document.getElementById(i)};
   var fmt=function(n){return new Intl.NumberFormat('vi-VN').format(Math.round(n))+'đ'};
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -229,7 +237,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
 
   var RABBIT_SM=$('mascot').outerHTML.replace(' id="mascot"','').replace('class="bunny"','class="bunny-sm"');
 
-  function cats(){var c=[];S.menu.forEach(function(m){if(c.indexOf(m.cat)<0)c.push(m.cat)});return c}
+  function cats(g){var c=[];S.menu.forEach(function(m){if((!g||m.group===g)&&c.indexOf(m.cat)<0)c.push(m.cat)});return c}
   function totals(){
     var sub=0;S.menu.forEach(function(m){sub+=(S.cart[m.id]||0)*m.price});
     var d=S.dtype==='pct'?sub*Math.min(S.disc,100)/100:Math.min(S.disc,sub);
@@ -239,22 +247,26 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   function setStatus(t,ok){var el=$('sync');el.textContent=t;el.dataset.ok=ok?'1':'0'}
 
   function renderCats(){
-    var all=['Tất cả'].concat(cats());
+    $('groups').innerHTML=GROUPS.map(function(g){return '<button class="gtab" role="tab" data-act="group" data-v="'+esc(g)+'" aria-selected="'+(g===S.group)+'">'+esc(g)+'</button>'}).join('');
+    var all=['Tất cả'].concat(cats(S.group));
     if(all.indexOf(S.cat)<0)S.cat='Tất cả';
     $('cats').innerHTML=all.map(function(c){return '<button class="chip" data-act="cat" data-v="'+esc(c)+'" aria-pressed="'+(c===S.cat)+'">'+esc(c)+'</button>'}).join('');
   }
-  var BADGE='<span class="badge"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Best seller</span>';
+  function badge(t){return '<span class="badge"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'+esc(t===true?'Best seller':t)+'</span>'}
   function renderList(){
     var q=norm(S.q.trim()),out='',n=0;
-    cats().forEach(function(c){
-      if(S.cat!=='Tất cả'&&S.cat!==c)return;
-      var rows=S.menu.filter(function(m){return m.cat===c&&(!q||norm(m.name+' '+m.id+' '+(m.desc||'')).indexOf(q)>=0)});
+    var pairs=[];
+    if(q){GROUPS.forEach(function(g){cats(g).forEach(function(c){pairs.push([g,c])})})}
+    else cats(S.group).forEach(function(c){if(S.cat==='Tất cả'||S.cat===c)pairs.push([S.group,c])});
+    pairs.forEach(function(p){
+      var g=p[0],c=p[1];
+      var rows=S.menu.filter(function(m){return m.group===g&&m.cat===c&&(!q||norm(m.name+' '+m.id+' '+(m.desc||'')).indexOf(q)>=0)});
       if(!rows.length)return;
-      out+='<div class="group-title">'+esc(c)+'</div>';
+      out+='<div class="group-title">'+(q?esc(g)+' · ':'')+esc(c)+'</div>';
       rows.forEach(function(m){
         n++;var qty=S.cart[m.id]||0;
-        out+='<div class="item'+(qty?' on':'')+(m.best?' best':'')+'"><div class="info"><div class="name">'+esc(m.name)+(m.best?BADGE:'')+'</div><div class="meta">'+esc(m.desc||m.id)+'</div></div>'
-          +'<div class="price">'+fmt(m.price)+'<small>/ '+esc(m.unit.toLowerCase())+'</small></div>'
+        out+='<div class="item'+(qty?' on':'')+(m.best?' best':'')+'"><div class="info"><div class="name">'+esc(m.name)+(m.best?badge(m.best):'')+'</div><div class="meta">'+esc(m.desc||m.id)+'</div></div>'
+          +'<div class="price">'+(m.price>0?fmt(m.price):'<span class="free">Miễn phí</span>')+'<small>/ '+esc(m.unit.toLowerCase())+'</small></div>'
           +(qty?'<div class="step"><button data-act="dec" data-id="'+esc(m.id)+'" aria-label="Bớt một">−</button><output>'+qty+'</output><button data-act="inc" data-id="'+esc(m.id)+'" aria-label="Thêm một">+</button></div>'
                :'<button class="add" data-act="inc" data-id="'+esc(m.id)+'" aria-label="Thêm '+esc(m.name)+'">+</button>')
           +'</div>';
@@ -296,7 +308,8 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   document.addEventListener('click',function(ev){
     var b=ev.target.closest('[data-act]');if(!b)return;
     var a=b.dataset.act,id=b.dataset.id;
-    if(a==='cat'){S.cat=b.dataset.v;renderCats();renderList()}
+    if(a==='group'){S.group=b.dataset.v;S.cat='Tất cả';renderCats();renderList()}
+    else if(a==='cat'){S.cat=b.dataset.v;renderCats();renderList()}
     else if(a==='inc'){S.cart[id]=(S.cart[id]||0)+1;change();hop()}
     else if(a==='dec'){S.cart[id]=Math.max(0,(S.cart[id]||0)-1);if(!S.cart[id])delete S.cart[id];change()}
     else if(a==='rm'){delete S.cart[id];change()}
@@ -307,15 +320,33 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   $('clear').addEventListener('click',function(){S.cart={};S.disc=0;$('disc-val').value=0;change();note('copy-note','')});
   $('bar-go').addEventListener('click',function(){$('bill').scrollIntoView({behavior:'smooth',block:'start'})});
 
-  /* Menu set (chọn nhanh cả set). Sửa giá hoặc nội dung set tại đây. */
-  var SETS=[
-    {id:'SET01',cat:'Set',name:'Bé thơ',price:299000,unit:'Set',desc:'Mi tơ (Mi em bé) · Mi dưới · Chổi chải'},
-    {id:'SET02',cat:'Set',name:'Bé bèo',price:349000,unit:'Set',desc:'Mi classic douyin · Mi dưới · Dặm free 1 lần (trong 10 ngày) · Chổi chải mi'},
-    {id:'SET03',cat:'Set',name:'Bé mạnh',best:true,price:399000,unit:'Set',desc:'Mi Thiết kế riêng · Mi dưới · Tặng keo vuốt trụ mi · Chổi chải mi'}
+  /* Dịch vụ Mi và Gội đầu (chọn nhanh). Sửa giá hoặc nội dung tại đây. Dịch vụ Móng đọc từ Google Sheet. */
+  function it(id,group,cat,name,price,unit,extra){var o={id:id,group:group,cat:cat,name:name,price:price*1000,unit:unit};for(var k in extra)o[k]=extra[k];return o}
+  var EXTRA=[
+    it('SET01','Mi','Set mi','Bé thơ',299,'Set',{desc:'Mi tơ (Mi em bé) · Mi dưới · Chổi chải'}),
+    it('SET02','Mi','Set mi','Bé bèo',349,'Set',{desc:'Mi classic douyin · Mi dưới · Dặm free 1 lần (trong 10 ngày) · Chổi chải mi'}),
+    it('SET03','Mi','Set mi','Bé mạnh',399,'Set',{best:'Best seller',desc:'Mi Thiết kế riêng · Mi dưới · Tặng keo vuốt trụ mi · Chổi chải mi'}),
+    it('MI01','Mi','Nối mi','Mi lông thỏ',250,'Bộ'),
+    it('MI02','Mi','Nối mi','Mi Em bé',269,'Bộ'),
+    it('MI03','Mi','Nối mi','Mi Classic Douyin',289,'Bộ'),
+    it('MI04','Mi','Nối mi','Mi Trung thiết kế · mức thấp',289,'Bộ',{desc:'Giá 289–399k tùy thiết kế'}),
+    it('MI05','Mi','Nối mi','Mi Trung thiết kế · mức cao',399,'Bộ',{desc:'Giá 289–399k tùy thiết kế'}),
+    it('MI06','Mi','Nối mi','Uốn Hàn',199,'Bộ'),
+    it('MI07','Mi','Dịch vụ thêm','Mi Nâu',50,'Bộ'),
+    it('MI08','Mi','Dịch vụ thêm','Mi Dưới',50,'Bộ'),
+    it('MI09','Mi','Dịch vụ thêm','Tháo mi',30,'Bộ'),
+    it('MI10','Mi','Dịch vụ thêm','Dặm mi · mức thấp',100,'Bộ',{desc:'Giá 100–150k'}),
+    it('MI11','Mi','Dịch vụ thêm','Dặm mi · mức cao',150,'Bộ',{desc:'Giá 100–150k'}),
+    it('GD01','Gội đầu','Gội đầu','Gội sạch',45,'Lần'),
+    it('GD02','Gội đầu','Gội đầu','Gội thư giãn',60,'Lần'),
+    it('GD03','Gội đầu','Gội đầu','Gội cổ vai gáy',100,'Lần',{best:'Recommend'}),
+    it('GD04','Gội đầu','Dịch vụ thêm','Dầu cặp',10,'Lần'),
+    it('GD05','Gội đầu','Dịch vụ thêm','Rửa mặt',0,'Lần')
   ];
   function applyMenu(items){
-    if(!items||!items.length){S.menu=SETS.slice();setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
-    items=SETS.concat(items);
+    if(!items||!items.length){S.menu=EXTRA.slice();setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
+    items.forEach(function(m){m.group='Móng'});
+    items=EXTRA.concat(items);
     S.menu=items;
     var keep={};items.forEach(function(m){if(S.cart[m.id])keep[m.id]=S.cart[m.id]});S.cart=keep;
     setStatus('',true);
@@ -338,7 +369,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261225a';
+  var BUILD='20261225b';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
