@@ -379,6 +379,8 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
     var hasGroup=items.some(function(m){return m.group});
     items.forEach(function(m){if(!m.group)m.group='Móng'});
     if(!hasGroup){
+      var emb={};MONG_SET.concat(MONG_ADD,EXTRA).forEach(function(e){emb[e.id]=e});
+      items.forEach(function(m){var e=emb[m.id];if(e){m.group=e.group;if(e.best&&!m.best)m.best=e.best;if(e.desc&&!m.desc)m.desc=e.desc}});
       var have={};items.forEach(function(m){have[m.id]=1});
       var fresh=function(a){return a.filter(function(m){return !have[m.id]})};
       items=fresh(MONG_SET).concat(items,fresh(MONG_ADD),fresh(EXTRA));
@@ -405,7 +407,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261225f';
+  var BUILD='20261225g';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
