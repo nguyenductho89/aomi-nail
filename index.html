@@ -343,10 +343,35 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
     it('GD04','Gội đầu','Dịch vụ thêm','Dầu cặp',10,'Lần'),
     it('GD05','Gội đầu','Dịch vụ thêm','Rửa mặt',0,'Lần')
   ];
+  /* Móng: set chọn nhanh (đứng đầu) và topping bổ sung (nằm sau các mục đọc từ Google Sheet) */
+  var MONG_SET=[
+    it('MS01','Móng','Set móng','Trơn',180,'Set',{desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch'}),
+    it('MS02','Móng','Set móng','Mèo',230,'Set',{best:'Best seller',desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Sơn 1 lớp mắt mèo'}),
+    it('MS03','Móng','Set móng','Gương',230,'Set',{desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Tráng gương'}),
+    it('MS04','Móng','Set móng','Nhũ',280,'Set',{desc:'Cắt da, sửa form · Cứng móng tạo cầu · Sơn gel/thạch · Ấn nhũ'})
+  ];
+  var MONG_ADD=[
+    it('MF01','Móng','Form','Úp móng',100,'Bộ'),
+    it('MF02','Móng','Form','Đắp gel',200,'Bộ'),
+    it('MG20','Móng','Sơn gel','Sơn cứng móng',30,'Bộ'),
+    it('MG21','Móng','Sơn gel','Sơn gel/thạch',100,'Bộ'),
+    it('DS01','Móng','Design','Dặm che khuyết điểm',0,'Ngón'),
+    it('DS02','Móng','Design','Mắt mèo',5,'Ngón/lớp'),
+    it('DS03','Móng','Design','Tráng gương/ngọc trai',5,'Ngón'),
+    it('DS04','Móng','Design','Ấn nhũ/xà cừ',12,'Ngón'),
+    it('DS05','Móng','Design','Loang/ombre',10,'Màu/ngón'),
+    it('DS06','Móng','Design','French',10,'Ngón'),
+    it('DS07','Móng','Design','Vẽ cơ bản · mức thấp',5,'Ngón',{desc:'Vẽ cơ bản đến nâng cao: 5–150k/ngón'}),
+    it('DS08','Móng','Design','Vẽ nâng cao · mức cao',150,'Ngón',{desc:'Vẽ cơ bản đến nâng cao: 5–150k/ngón'}),
+    it('DS09','Móng','Design','Nặn hoa/thú nổi · mức thấp',30,'Ngón',{desc:'Giá 30–150k/ngón'}),
+    it('DS10','Móng','Design','Nặn hoa/thú nổi · mức cao',150,'Ngón',{desc:'Giá 30–150k/ngón'}),
+    it('DS11','Móng','Design','Sticker · mức thấp',5,'Chiếc',{desc:'Giá 5–20k/chiếc'}),
+    it('DS12','Móng','Design','Sticker · mức cao',20,'Chiếc',{desc:'Giá 5–20k/chiếc'})
+  ];
   function applyMenu(items){
-    if(!items||!items.length){S.menu=EXTRA.slice();setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
+    if(!items||!items.length){S.menu=MONG_SET.concat(MONG_ADD,EXTRA);setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
     items.forEach(function(m){m.group='Móng'});
-    items=EXTRA.concat(items);
+    items=MONG_SET.concat(items,MONG_ADD,EXTRA);
     S.menu=items;
     var keep={};items.forEach(function(m){if(S.cart[m.id])keep[m.id]=S.cart[m.id]});S.cart=keep;
     setStatus('',true);
@@ -369,7 +394,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261225b';
+  var BUILD='20261225c';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
