@@ -370,8 +370,14 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   ];
   function applyMenu(items){
     if(!items||!items.length){S.menu=MONG_SET.concat(MONG_ADD,EXTRA);setStatus('Tab "App menu" trong Google Sheet đang trống.',false);renderAll();return}
-    items.forEach(function(m){m.group='Móng'});
-    items=MONG_SET.concat(items,MONG_ADD,EXTRA);
+    /* Sheet có cột Group: dùng nguyên sheet. Sheet cũ chưa có cột Group: gộp thêm dữ liệu dự phòng trong code (bỏ trùng mã). */
+    var hasGroup=items.some(function(m){return m.group});
+    items.forEach(function(m){if(!m.group)m.group='Móng'});
+    if(!hasGroup){
+      var have={};items.forEach(function(m){have[m.id]=1});
+      var fresh=function(a){return a.filter(function(m){return !have[m.id]})};
+      items=fresh(MONG_SET).concat(items,fresh(MONG_ADD),fresh(EXTRA));
+    }
     S.menu=items;
     var keep={};items.forEach(function(m){if(S.cart[m.id])keep[m.id]=S.cart[m.id]});S.cart=keep;
     setStatus('',true);
@@ -394,7 +400,7 @@ main.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;paddin
   }
 
   /* ---- Cập nhật: kéo xuống để làm mới + tự kiểm tra khi mở lại app ---- */
-  var BUILD='20261225c';
+  var BUILD='20261225d';
   function checkUpdate(){
     return fetch('index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
       var m=t.match(/var BUILD='([^']+)'/);
